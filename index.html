@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Sharp Action</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Sora:wght@400;600;700;800&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+:root {
+–bg: #f4f4f8;
+–white: #ffffff;
+–border: #e2e2ec;
+–text: #0d0d1a;
+–muted: #888899;
+–green: #00a651;
+–green-light: #e6f7ee;
+–red: #e03030;
+–red-light: #fff0f0;
+–gold: #d4890a;
+–gold-light: #fff8e6;
+–blue: #2563eb;
+–blue-light: #eff6ff;
+–purple: #7c3aed;
+–purple-light: #f5f3ff;
+–orange: #f97316;
+–orange-light: #fff7ed;
+}
+
+- { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color:transparent; }
+  body { background:var(–bg); color:var(–text); font-family:‘Sora’,sans-serif; min-height:100vh; max-width:480px; margin:0 auto; padding-bottom:40px; }
+
+/* HEADER */
+.header { background:var(–white); border-bottom:1px solid var(–border); padding:14px 16px 10px; position:sticky; top:0; z-index:100; }
+.header-row1 { display:flex; justify-content:space-between; align-items:center; margin-bottom:10px; }
+.brand { display:flex; align-items:center; gap:8px; }
+.brand-dot { width:10px; height:10px; background:var(–green); border-radius:50%; box-shadow:0 0 8px var(–green); animation:pdot 2s infinite; }
+@keyframes pdot { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.6;transform:scale(1.3)} }
+.brand-name { font-size:20px; font-weight:800; letter-spacing:-.5px; }
+.api-status { font-size:10px; font-weight:700; padding:3px 9px; border-radius:20px; border:1.5px solid; }
+.api-ok { color:var(–green); border-color:var(–green); background:var(–green-light); }
+.api-err { color:var(–red); border-color:var(–red); background:var(–red-light); }
+.api-loading { color:var(–gold); border-color:var(–gold); background:var(–gold-light); }
+.header-row2 { display:flex; justify-content:space-between; align-items:center; }
+.alltime { font-size:12px; font-weight:700; }
+
+/* SETUP BANNER */
+.setup-banner { background:linear-gradient(135deg,#1e3a5f,#2d1b69); color:white; margin:12px 16px; border-radius:14px; padding:16px; }
+.setup-title { font-size:14px; font-weight:800; margin-bottom:8px; }
+.setup-step { font-size:12px; line-height:1.8; opacity:.9; }
+.setup-step a { color:#93c5fd; }
+.api-input-row { display:flex; gap:8px; margin-top:12px; }
+.api-input-row input { flex:1; background:rgba(255,255,255,.1); border:1.5px solid rgba(255,255,255,.3); border-radius:10px; padding:10px 12px; color:white; font-family:‘Sora’,sans-serif; font-size:13px; font-weight:600; outline:none; }
+.api-input-row input::placeholder { opacity:.5; }
+.api-input-row button { background:white; color:#1e3a5f; border:none; border-radius:10px; padding:10px 16px; font-weight:800; font-size:13px; cursor:pointer; font-family:‘Sora’,sans-serif; white-space:nowrap; }
+
+/* STAT SCROLL */
+.stats-scroll { display:flex; gap:10px; overflow-x:auto; padding:10px 16px; scrollbar-width:none; }
+.stats-scroll::-webkit-scrollbar { display:none; }
+.stat-card { background:var(–white); border:1px solid var(–border); border-radius:12px; padding:12px 14px; min-width:130px; flex-shrink:0; }
+.stat-card.live-card { border-color:var(–orange); background:var(–orange-light); }
+.sc-label { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(–muted); margin-bottom:6px; }
+.sc-val { font-family:‘IBM Plex Mono’,monospace; font-size:22px; font-weight:600; line-height:1; }
+.sc-sub { font-size:10px; color:var(–muted); margin-top:4px; line-height:1.4; }
+.c-green { color:var(–green); } .c-red { color:var(–red); } .c-gold { color:var(–gold); } .c-orange { color:var(–orange); } .c-blue { color:var(–blue); }
+
+/* TABS */
+.tabs { display:flex; background:var(–white); border-bottom:2px solid var(–border); padding:0 16px; }
+.tab-btn { flex:1; padding:11px 4px; font-size:11px; font-weight:700; letter-spacing:.3px; color:var(–muted); background:none; border:none; border-bottom:2px solid transparent; margin-bottom:-2px; cursor:pointer; font-family:‘Sora’,sans-serif; }
+.tab-btn.active { color:var(–text); border-bottom-color:var(–text); }
+.ai-dot { display:inline-block; width:6px; height:6px; background:var(–green); border-radius:50%; margin-left:3px; vertical-align:middle; animation:pdot 2s infinite; }
+
+/* CONTENT */
+.tab-pane { display:none; padding:14px 16px; }
+.tab-pane.active { display:block; }
+
+/* BUTTONS */
+.btn-primary { width:100%; background:var(–text); color:white; font-family:‘Sora’,sans-serif; font-size:14px; font-weight:700; padding:14px; border-radius:12px; border:none; cursor:pointer; margin-bottom:14px; letter-spacing:.3px; transition:opacity .15s; }
+.btn-primary:active { opacity:.8; }
+.btn-refresh { width:100%; background:var(–blue-light); color:var(–blue); font-family:‘Sora’,sans-serif; font-size:13px; font-weight:700; padding:12px; border-radius:12px; border:1.5px solid var(–blue); cursor:pointer; margin-bottom:12px; display:flex; align-items:center; justify-content:center; gap:6px; }
+.spin { animation:spin 1s linear infinite; display:inline-block; }
+@keyframes spin { to{transform:rotate(360deg)} }
+
+/* ODDS CARD (from API) */
+.odds-card { background:var(–white); border:1.5px solid var(–border); border-radius:14px; margin-bottom:12px; overflow:hidden; }
+.odds-card.ncaa { border-left:4px solid var(–blue); }
+.odds-card-header { padding:10px 14px 8px; border-bottom:1px solid var(–border); display:flex; justify-content:space-between; align-items:center; }
+.odds-sport { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(–blue); background:var(–blue-light); padding:3px 8px; border-radius:20px; }
+.odds-time { font-size:11px; color:var(–muted); font-weight:600; }
+.odds-body { padding:12px 14px; }
+.odds-matchup { font-size:17px; font-weight:800; letter-spacing:-.3px; margin-bottom:10px; }
+.odds-matchup .vs { color:var(–muted); font-weight:400; font-size:14px; margin:0 4px; }
+.odds-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:8px; margin-bottom:10px; }
+.odds-box { background:var(–bg); border-radius:10px; padding:9px 10px; }
+.odds-box-label { font-size:9px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(–muted); margin-bottom:4px; }
+.odds-box-val { font-family:‘IBM Plex Mono’,monospace; font-size:15px; font-weight:600; color:var(–text); }
+.odds-box-sub { font-size:10px; color:var(–muted); margin-top:2px; }
+.sharp-signal { display:flex; align-items:center; gap:6px; background:var(–gold-light); border:1px solid var(–gold); border-radius:8px; padding:8px 10px; margin-top:8px; }
+.sharp-signal-text { font-size:11px; font-weight:600; color:var(–gold); }
+.add-from-odds { width:100%; background:var(–green-light); color:var(–green); border:1.5px solid var(–green); border-radius:10px; padding:10px; font-family:‘Sora’,sans-serif; font-size:12px; font-weight:700; cursor:pointer; margin-top:10px; }
+
+/* BET CARD */
+.bet-card { background:var(–white); border:1.5px solid var(–border); border-radius:14px; margin-bottom:12px; overflow:hidden; }
+.bet-card.strong { border-color:var(–gold); }
+.bet-card.won { border-color:var(–green); background:#fafffe; }
+.bet-card.lost { border-color:var(–red); background:#fffafa; }
+.bet-card.live-now { border-color:var(–orange); background:var(–orange-light); }
+.card-top { display:flex; justify-content:space-between; align-items:center; padding:10px 14px 8px; border-bottom:1px solid var(–border); }
+.time-pill { font-size:10px; font-weight:700; background:var(–blue-light); color:var(–blue); padding:3px 9px; border-radius:20px; }
+.seed-tag { font-size:10px; color:var(–muted); font-weight:600; margin-left:6px; }
+.conf-pill { font-size:10px; font-weight:700; padding:4px 12px; border-radius:20px; border:1.5px solid; }
+.cp-strong { background:var(–gold-light); color:var(–gold); border-color:var(–gold); }
+.cp-slight { background:var(–bg); color:var(–muted); border-color:var(–border); }
+.cp-value { background:var(–purple-light); color:var(–purple); border-color:var(–purple); }
+.cp-live { background:var(–orange-light); color:var(–orange); border-color:var(–orange); animation:pdot 1.5s infinite; }
+.cp-won { background:var(–green-light); color:var(–green); border-color:var(–green); }
+.cp-lost { background:var(–red-light); color:var(–red); border-color:var(–red); }
+.live-bar { background:var(–orange); color:white; font-size:13px; font-weight:700; padding:7px 14px; display:flex; justify-content:space-between; }
+.card-body { padding:12px 14px 10px; }
+.matchup-txt { font-size:18px; font-weight:800; letter-spacing:-.5px; margin-bottom:4px; }
+.matchup-txt .vs { color:var(–muted); font-weight:400; font-size:14px; margin:0 4px; }
+.final-note { font-size:11px; color:var(–muted); margin-bottom:8px; font-weight:600; }
+.pick-row { display:flex; justify-content:space-between; align-items:flex-start; margin-bottom:8px; }
+.pick-main { font-family:‘IBM Plex Mono’,monospace; font-size:18px; font-weight:600; color:var(–gold); }
+.pick-sub { font-size:11px; color:var(–muted); margin-top:3px; font-weight:600; }
+.units-block { text-align:right; }
+.units-label { font-size:10px; color:var(–muted); font-weight:600; margin-bottom:2px; }
+.units-return { font-family:‘IBM Plex Mono’,monospace; font-size:14px; font-weight:600; color:var(–green); }
+.live-returns { background:#f8fffe; border:1px solid #d0f0e0; border-radius:10px; padding:10px 12px; margin:8px 0; }
+.ret-row { display:flex; justify-content:space-between; padding:2px 0; }
+.ret-lbl { font-size:12px; font-weight:600; color:var(–muted); }
+.ret-val { font-family:‘IBM Plex Mono’,monospace; font-size:13px; font-weight:600; }
+.ret-val.g { color:var(–green); } .ret-val.p { color:var(–purple); }
+.if-holds { margin-top:6px; padding-top:6px; border-top:1px solid #d0f0e0; display:flex; justify-content:space-between; }
+.ih-lbl { font-size:12px; font-weight:700; } .ih-val { font-family:‘IBM Plex Mono’,monospace; font-size:16px; font-weight:700; color:var(–green); }
+.analysis-box { font-size:11px; line-height:1.55; color:#556; background:var(–bg); border-radius:8px; padding:9px 11px; margin:8px 0 4px; }
+.outcome-grid { display:grid; grid-template-columns:1fr 1fr 1fr; gap:6px; margin-top:8px; }
+.o-box { border-radius:8px; padding:7px 6px; text-align:center; }
+.o-lbl { font-size:8px; font-weight:700; letter-spacing:.8px; text-transform:uppercase; margin-bottom:3px; }
+.o-val { font-family:‘IBM Plex Mono’,monospace; font-size:12px; font-weight:700; }
+.o-cov { background:var(–green-light); } .o-cov .o-lbl { color:var(–green); opacity:.8; } .o-cov .o-val { color:var(–green); }
+.o-los { background:var(–red-light); } .o-los .o-lbl { color:var(–red); opacity:.8; } .o-los .o-val { color:var(–red); }
+.o-ml  { background:var(–blue-light); } .o-ml  .o-lbl { color:var(–blue); opacity:.8; } .o-ml  .o-val { color:var(–blue); }
+.result-bar { display:flex; justify-content:space-between; align-items:center; padding:8px 14px; border-top:1px solid var(–border); }
+.rb { font-size:11px; font-weight:800; letter-spacing:1px; padding:4px 12px; border-radius:20px; }
+.rb-w { background:var(–green); color:white; } .rb-l { background:var(–red); color:white; }
+.res-pnl { font-family:‘IBM Plex Mono’,monospace; font-size:16px; font-weight:700; }
+.status-bar { display:flex; gap:6px; padding:8px 14px 12px; flex-wrap:wrap; }
+.s-btn { font-size:11px; font-weight:700; padding:5px 13px; border-radius:20px; cursor:pointer; border:1.5px solid; font-family:‘Sora’,sans-serif; }
+.s-won { border-color:var(–green); color:var(–green); background:var(–green-light); }
+.s-lost { border-color:var(–red); color:var(–red); background:var(–red-light); }
+.s-live2 { border-color:var(–orange); color:var(–orange); background:var(–orange-light); }
+.s-edit { border-color:var(–border); color:var(–muted); background:var(–bg); }
+.s-del { border-color:#fcc; color:var(–red); background:var(–red-light); }
+
+/* HISTORY */
+.hist-item { display:flex; justify-content:space-between; align-items:center; padding:12px 0; border-bottom:1px solid var(–border); }
+.hi-pick { font-size:14px; font-weight:700; } .hi-game { font-size:11px; color:var(–muted); margin-top:2px; font-weight:600; }
+.hi-badge { font-size:10px; font-weight:800; padding:3px 10px; border-radius:20px; display:inline-block; margin-bottom:3px; }
+.hb-w { background:var(–green); color:white; } .hb-l { background:var(–red); color:white; } .hb-p { background:var(–gold-light); color:var(–gold); border:1px solid var(–gold); }
+.hi-pnl { font-family:‘IBM Plex Mono’,monospace; font-size:13px; font-weight:700; }
+
+/* STATS */
+.stats-hero { background:var(–text); color:white; border-radius:14px; padding:20px; margin-bottom:14px; text-align:center; }
+.sh-lbl { font-size:10px; opacity:.5; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; margin-bottom:8px; }
+.sh-units { font-family:‘IBM Plex Mono’,monospace; font-size:42px; font-weight:600; line-height:1; margin-bottom:4px; }
+.sh-dollars { font-family:‘IBM Plex Mono’,monospace; font-size:20px; font-weight:600; opacity:.8; }
+.s-grid { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-bottom:14px; }
+.s-box { background:var(–white); border:1px solid var(–border); border-radius:12px; padding:14px; }
+.s-box-lbl { font-size:9px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(–muted); margin-bottom:6px; }
+.s-box-val { font-family:‘IBM Plex Mono’,monospace; font-size:24px; font-weight:600; }
+.wr-bar { background:var(–border); border-radius:20px; height:5px; margin-top:8px; overflow:hidden; }
+.wr-fill { height:100%; background:linear-gradient(90deg,var(–green),var(–gold)); border-radius:20px; transition:width .6s ease; }
+.sec-lbl { font-size:10px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase; color:var(–muted); margin:14px 0 8px; }
+
+/* MODAL */
+.modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); z-index:300; align-items:flex-end; justify-content:center; }
+.modal-overlay.open { display:flex; }
+.modal-sheet { background:var(–white); border-radius:20px 20px 0 0; padding:20px 18px 36px; width:100%; max-width:480px; max-height:92vh; overflow-y:auto; animation:slideUp .25s ease; }
+@keyframes slideUp { from{transform:translateY(100%);opacity:0} to{transform:translateY(0);opacity:1} }
+.modal-handle { width:36px; height:4px; background:var(–border); border-radius:20px; margin:0 auto 16px; }
+.modal-title { font-size:18px; font-weight:800; margin-bottom:16px; }
+.form-group { margin-bottom:12px; }
+.form-label { font-size:10px; font-weight:700; letter-spacing:1px; text-transform:uppercase; color:var(–muted); display:block; margin-bottom:5px; }
+.form-row { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+input, select, textarea { width:100%; background:var(–bg); border:1.5px solid var(–border); border-radius:10px; padding:11px 13px; color:var(–text); font-family:‘Sora’,sans-serif; font-size:14px; font-weight:600; outline:none; transition:border-color .15s; -webkit-appearance:none; }
+input:focus, select:focus, textarea:focus { border-color:var(–blue); background:white; }
+textarea { resize:none; height:80px; font-size:12px; font-weight:400; line-height:1.5; }
+.form-actions { display:grid; grid-template-columns:1fr 2fr; gap:10px; margin-top:16px; }
+.btn-cancel { background:var(–bg); border:1.5px solid var(–border); color:var(–muted); padding:13px; border-radius:12px; font-size:14px; font-weight:700; cursor:pointer; font-family:‘Sora’,sans-serif; }
+.btn-save { background:var(–text); border:none; color:white; padding:13px; border-radius:12px; font-size:14px; font-weight:800; cursor:pointer; font-family:‘Sora’,sans-serif; }
+
+.empty-state { text-align:center; padding:48px 20px; color:var(–muted); }
+.empty-icon { font-size:36px; margin-bottom:10px; }
+.empty-text { font-size:13px; font-weight:600; line-height:1.6; }
+.hidden { display:none !important; }
+.refresh-time { font-size:10px; color:var(–muted); text-align:center; padding:6px 0 2px; font-weight:600; }
+.no-api-msg { background:var(–gold-light); border:1.5px solid var(–gold); border-radius:12px; padding:14px 16px; margin-bottom:12px; font-size:12px; font-weight:600; color:var(–gold); line-height:1.6; }
+</style>
+
+</head>
+<body>
+
+<!-- HEADER -->
+
+<div class="header">
+  <div class="header-row1">
+    <div class="brand">
+      <div class="brand-dot"></div>
+      <div class="brand-name">SHARP ACTION</div>
+    </div>
+    <div class="api-status api-loading" id="api-status">⏳ NO API KEY</div>
+  </div>
+  <div class="header-row2">
+    <div style="font-size:11px;color:var(--muted);font-weight:600">$<span id="unit-val">15</span>/unit · <span id="last-refresh">—</span></div>
+    <div class="alltime" id="alltime-display">All-Time: +0.00u</div>
+  </div>
+</div>
+
+<!-- STAT SCROLL -->
+
+<div class="stats-scroll">
+  <div class="stat-card"><div class="sc-label">ALL-TIME</div><div class="sc-val c-green" id="sc-alltime">+0.00u</div><div class="sc-sub" id="sc-alltime-sub">—</div></div>
+  <div class="stat-card"><div class="sc-label">TODAY</div><div class="sc-val c-green" id="sc-today">0W–0L</div><div class="sc-sub" id="sc-today-sub">—</div></div>
+  <div class="stat-card live-card"><div class="sc-label">LIVE NOW</div><div class="sc-val c-orange" id="sc-live">—</div><div class="sc-sub" id="sc-live-sub">No live bets</div></div>
+  <div class="stat-card"><div class="sc-label">PENDING</div><div class="sc-val c-blue" id="sc-pending">0</div><div class="sc-sub" id="sc-pending-sub">no bets</div></div>
+</div>
+
+<!-- TABS -->
+
+<div class="tabs">
+  <button class="tab-btn active" onclick="setTab('bets')">My Bets</button>
+  <button class="tab-btn" onclick="setTab('odds')">Live Odds <div class="ai-dot"></div></button>
+  <button class="tab-btn" onclick="setTab('history')">History</button>
+  <button class="tab-btn" onclick="setTab('stats')">Stats</button>
+</div>
+
+<!-- MY BETS -->
+
+<div class="tab-pane active" id="tab-bets">
+  <button class="btn-primary" onclick="openModal()">＋ LOG A BET</button>
+  <div id="bets-list"></div>
+</div>
+
+<!-- LIVE ODDS -->
+
+<div class="tab-pane" id="tab-odds">
+  <div id="api-setup-banner">
+    <div class="setup-banner">
+      <div class="setup-title">🔑 Connect The Odds API — Free</div>
+      <div class="setup-step">
+        1. Go to <a href="https://the-odds-api.com" target="_blank">the-odds-api.com</a><br>
+        2. Click <strong>"Get API Key"</strong> — it's free (500 requests/month)<br>
+        3. Copy your key and paste it below<br>
+        4. Lines auto-refresh every 10 minutes ♻️
+      </div>
+      <div class="api-input-row">
+        <input type="text" id="api-key-input" placeholder="Paste your API key here..." autocomplete="off">
+        <button onclick="saveApiKey()">CONNECT</button>
+      </div>
+    </div>
+  </div>
+
+  <button class="btn-refresh" id="refresh-btn" onclick="fetchOdds()" style="display:none">
+    <span id="refresh-icon">♻️</span> Refresh Odds
+  </button>
+  <div class="refresh-time" id="refresh-time-label"></div>
+  <div id="odds-list"></div>
+</div>
+
+<!-- HISTORY -->
+
+<div class="tab-pane" id="tab-history">
+  <div class="sec-lbl">Settled Bets</div>
+  <div id="history-list"></div>
+</div>
+
+<!-- STATS -->
+
+<div class="tab-pane" id="tab-stats">
+  <div id="stats-body"></div>
+</div>
+
+<!-- MODAL -->
+
+<div class="modal-overlay" id="modal-overlay">
+  <div class="modal-sheet">
+    <div class="modal-handle"></div>
+    <div class="modal-title" id="modal-title">📋 Log a Bet</div>
+    <div class="form-group">
+      <label class="form-label">Matchup</label>
+      <input type="text" id="f-matchup" placeholder="e.g. Iowa vs Florida">
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Your Pick</label>
+        <input type="text" id="f-pick" placeholder="Iowa +10.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Game Time</label>
+        <input type="text" id="f-time" placeholder="7:10 PM ET">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Units Risked</label>
+        <input type="number" id="f-units" placeholder="2" step="0.5" min="0.5">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Odds</label>
+        <input type="text" id="f-odds" placeholder="-110">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Bet Type</label>
+        <select id="f-type">
+          <option>Spread</option><option>Moneyline</option><option>Total — Over</option><option>Total — Under</option><option>Parlay</option><option>Prop</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Confidence</label>
+        <select id="f-conf">
+          <option value="strong">💪 STRONG</option>
+          <option value="slight">~ SLIGHT</option>
+          <option value="value">💎 VALUE</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Seeding / Network (optional)</label>
+      <input type="text" id="f-seed" placeholder="#1 vs #9 · ESPN">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Also bet ML? (leave blank if no)</label>
+      <div class="form-row">
+        <input type="text" id="f-ml-odds" placeholder="ML odds: +450">
+        <input type="number" id="f-ml-units" placeholder="ML units: 1" step="0.5" min="0">
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Live Score (if in-game)</label>
+      <div class="form-row">
+        <input type="text" id="f-score1" placeholder="Iowa 41">
+        <input type="text" id="f-score2" placeholder="Florida 37">
+      </div>
+      <input type="text" id="f-clock" placeholder="Clock: 16:28 2H" style="margin-top:8px">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Sharp Analysis / Notes</label>
+      <textarea id="f-analysis" placeholder="Why is this line mispriced? Key edge, injury intel, sharp signal..."></textarea>
+    </div>
+    <div class="form-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancel</button>
+      <button class="btn-save" onclick="saveBet()" id="save-btn">SAVE BET</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════
+// CONFIG
+// ══════════════════════════════════
+const UNIT = 15;
+const BETS_KEY = 'sa_bets_v3';
+const API_KEY_STORE = 'sa_odds_api_key';
+const ODDS_CACHE_KEY = 'sa_odds_cache';
+const AUTO_REFRESH_MS = 10 * 60 * 1000; // 10 min
+
+let bets = JSON.parse(localStorage.getItem(BETS_KEY) || '[]');
+let editingId = null;
+let currentTab = 'bets';
+let oddsData = [];
+let autoRefreshTimer = null;
+
+// ══════════════════════════════════
+// API KEY
+// ══════════════════════════════════
+function getApiKey() { return localStorage.getItem(API_KEY_STORE) || ''; }
+
+function saveApiKey() {
+  const key = document.getElementById('api-key-input').value.trim();
+  if (!key) { alert('Please paste your API key.'); return; }
+  localStorage.setItem(API_KEY_STORE, key);
+  document.getElementById('api-key-input').value = '';
+  document.getElementById('api-setup-banner').classList.add('hidden');
+  document.getElementById('refresh-btn').style.display = 'flex';
+  fetchOdds();
+}
+
+function initApiUI() {
+  const key = getApiKey();
+  if (key) {
+    document.getElementById('api-setup-banner').classList.add('hidden');
+    document.getElementById('refresh-btn').style.display = 'flex';
+    setApiStatus('ok');
+    loadCachedOdds();
+    startAutoRefresh();
+  } else {
+    setApiStatus('none');
+  }
+}
+
+function setApiStatus(state) {
+  const el = document.getElementById('api-status');
+  if (state === 'ok') { el.textContent = '✅ API LIVE'; el.className = 'api-status api-ok'; }
+  else if (state === 'loading') { el.textContent = '⏳ LOADING'; el.className = 'api-status api-loading'; }
+  else if (state === 'err') { el.textContent = '❌ API ERROR'; el.className = 'api-status api-err'; }
+  else { el.textContent = '🔑 NO API KEY'; el.className = 'api-status api-loading'; }
+}
+
+// ══════════════════════════════════
+// FETCH ODDS
+// ══════════════════════════════════
+async function fetchOdds() {
+  const key = getApiKey();
+  if (!key) return;
+
+  const icon = document.getElementById('refresh-icon');
+  icon.classList.add('spin');
+  icon.textContent = '⏳';
+  setApiStatus('loading');
+
+  try {
+    // Fetch NCAAB (college basketball) odds
+    const sport = 'basketball_ncaab';
+    const url = `https://api.the-odds-api.com/v4/sports/${sport}/odds/?apiKey=${key}&regions=us&markets=h2h,spreads,totals&oddsFormat=american&bookmakers=draftkings,fanduel,betmgm`;
+
+    const res = await fetch(url);
+
+    if (!res.ok) {
+      const errData = await res.json().catch(() => ({}));
+      throw new Error(errData.message || `HTTP ${res.status}`);
+    }
+
+    const data = await res.json();
+    oddsData = data || [];
+
+    // Cache it
+    localStorage.setItem(ODDS_CACHE_KEY, JSON.stringify({ data: oddsData, ts: Date.now() }));
+    renderOdds();
+    setApiStatus('ok');
+    updateRefreshLabel();
+
+    // Check remaining requests from headers
+    const remaining = res.headers.get('x-requests-remaining');
+    const used = res.headers.get('x-requests-used');
+    if (remaining) console.log(`Odds API: ${remaining} requests remaining (${used} used)`);
+
+  } catch (err) {
+    setApiStatus('err');
+    document.getElementById('odds-list').innerHTML = `
+      <div class="no-api-msg">
+        ⚠️ <strong>API Error:</strong> ${err.message}<br><br>
+        Check your API key is correct. Free tier: 500 requests/month. 
+        <a href="https://the-odds-api.com" target="_blank" style="color:var(--blue)">Get a key here →</a>
+      </div>`;
+  }
+
+  icon.classList.remove('spin');
+  icon.textContent = '♻️';
+}
+
+function loadCachedOdds() {
+  const cache = JSON.parse(localStorage.getItem(ODDS_CACHE_KEY) || 'null');
+  if (cache && cache.data) {
+    oddsData = cache.data;
+    renderOdds();
+    updateRefreshLabel(cache.ts);
+    // Auto-fetch if cache is old
+    if (Date.now() - cache.ts > AUTO_REFRESH_MS) fetchOdds();
+  } else {
+    fetchOdds();
+  }
+}
+
+function updateRefreshLabel(ts) {
+  const t = ts || Date.now();
+  const d = new Date(t);
+  const label = `Last updated: ${d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'})}`;
+  document.getElementById('refresh-time-label').textContent = label;
+  document.getElementById('last-refresh').textContent = d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'});
+}
+
+function startAutoRefresh() {
+  if (autoRefreshTimer) clearInterval(autoRefreshTimer);
+  autoRefreshTimer = setInterval(() => {
+    if (getApiKey()) fetchOdds();
+  }, AUTO_REFRESH_MS);
+}
+
+// ══════════════════════════════════
+// RENDER ODDS
+// ══════════════════════════════════
+function renderOdds() {
+  const container = document.getElementById('odds-list');
+
+  if (!oddsData || oddsData.length === 0) {
+    container.innerHTML = `<div class="empty-state"><div class="empty-icon">📡</div><div class="empty-text">No upcoming games found.<br>Check back during the season!</div></div>`;
+    return;
+  }
+
+  // Sort by commence_time
+  const sorted = [...oddsData].sort((a,b) => new Date(a.commence_time) - new Date(b.commence_time));
+  // Show next 20 games
+  const games = sorted.slice(0, 20);
+
+  container.innerHTML = games.map(game => buildOddsCard(game)).join('');
+}
+
+function getBestOdds(game, market) {
+  const results = {};
+  if (!game.bookmakers || game.bookmakers.length === 0) return results;
+
+  for (const bm of game.bookmakers) {
+    const m = bm.markets?.find(x => x.key === market);
+    if (!m) continue;
+    for (const outcome of m.outcomes) {
+      const key = outcome.name + (outcome.point !== undefined ? '_' + outcome.point : '');
+      if (!results[key] || outcome.price > (results[key]?.price || -9999)) {
+        results[key] = { ...outcome, bookmaker: bm.title };
+      }
+    }
+  }
+  return results;
+}
+
+function fmtOdds(n) {
+  if (n === undefined || n === null) return '—';
+  return n > 0 ? '+' + n : String(n);
+}
+
+function fmtGameTime(iso) {
+  const d = new Date(iso);
+  return d.toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'}) + ' · ' + d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+}
+
+function buildOddsCard(game) {
+  const h2h = getBestOdds(game, 'h2h');
+  const spreads = getBestOdds(game, 'spreads');
+  const totals = getBestOdds(game, 'totals');
+
+  const home = game.home_team;
+  const away = game.away_team;
+
+  // Get spread for home team
+  const homeSpreadKey = Object.keys(spreads).find(k => k.startsWith(home));
+  const awaySpreadKey = Object.keys(spreads).find(k => k.startsWith(away));
+  const homeSpread = homeSpreadKey ? spreads[homeSpreadKey] : null;
+  const awaySpread = awaySpreadKey ? spreads[awaySpreadKey] : null;
+
+  // Get ML
+  const homeML = h2h[home] || Object.values(h2h).find(x => x.name === home);
+  const awayML = h2h[away] || Object.values(h2h).find(x => x.name === away);
+
+  // Total
+  const overKey = Object.keys(totals).find(k => k.startsWith('Over'));
+  const total = overKey ? totals[overKey] : null;
+
+  // Sharp signal: if spread exists and we can compute
+  const spreadVal = homeSpread?.point;
+  let sharpSignal = '';
+  if (spreadVal !== undefined) {
+    if (spreadVal > 0) sharpSignal = `${home} are underdogs at +${spreadVal} — watch for value`;
+    else if (Math.abs(spreadVal) >= 14) sharpSignal = `Large spread (${spreadVal}) — public trap alert`;
+  }
+
+  // Short name helper
+  const shortName = (n) => n.split(' ').slice(-1)[0];
+
+  const homeShortSpread = homeSpread ? `${fmtOdds(homeSpread.point)} (${fmtOdds(homeSpread.price)})` : '—';
+  const awayShortSpread = awaySpread ? `${fmtOdds(awaySpread.point)} (${fmtOdds(awaySpread.price)})` : '—';
+
+  return `
+  <div class="odds-card ncaa">
+    <div class="odds-card-header">
+      <span class="odds-sport">NCAAB</span>
+      <span class="odds-time">${fmtGameTime(game.commence_time)}</span>
+    </div>
+    <div class="odds-body">
+      <div class="odds-matchup">${away}<span class="vs">@</span>${home}</div>
+      <div class="odds-grid">
+        <div class="odds-box">
+          <div class="odds-box-label">Spread</div>
+          <div class="odds-box-val">${homeSpread ? fmtOdds(homeSpread.point) : '—'}</div>
+          <div class="odds-box-sub">${homeSpread ? shortName(home) + ' · ' + fmtOdds(homeSpread.price) : 'N/A'}</div>
+        </div>
+        <div class="odds-box">
+          <div class="odds-box-label">Moneyline</div>
+          <div class="odds-box-val">${homeML ? fmtOdds(homeML.price) : '—'}</div>
+          <div class="odds-box-sub">${awayML ? shortName(away) + ' ' + fmtOdds(awayML.price) : ''}</div>
+        </div>
+        <div class="odds-box">
+          <div class="odds-box-label">Total</div>
+          <div class="odds-box-val">${total ? total.point : '—'}</div>
+          <div class="odds-box-sub">${total ? 'O/U ' + fmtOdds(total.price) : 'N/A'}</div>
+        </div>
+      </div>
+      ${sharpSignal ? `<div class="sharp-signal">⚡ <span class="sharp-signal-text">${sharpSignal}</span></div>` : ''}
+      <button class="add-from-odds" onclick='prefillFromOdds(${JSON.stringify(game).replace(/'/g,"&#39;")})'>＋ Log Bet on This Game</button>
+    </div>
+  </div>`;
+}
+
+function prefillFromOdds(game) {
+  const home = game.home_team;
+  const away = game.away_team;
+  document.getElementById('f-matchup').value = `${away} vs ${home}`;
+  document.getElementById('f-time').value = fmtGameTime(game.commence_time);
+
+  // Pre-fill spread for home team if available
+  const spreads = getBestOdds(game, 'spreads');
+  const homeSpreadKey = Object.keys(spreads).find(k => k.startsWith(home));
+  if (homeSpreadKey && spreads[homeSpreadKey]) {
+    const s = spreads[homeSpreadKey];
+    document.getElementById('f-pick').value = `${home.split(' ').pop()} ${fmtOdds(s.point)}`;
+    document.getElementById('f-odds').value = fmtOdds(s.price);
+  }
+
+  // ML
+  const h2h = getBestOdds(game, 'h2h');
+  const awayML = Object.values(h2h).find(x => x.name === away);
+  if (awayML) document.getElementById('f-ml-odds').value = fmtOdds(awayML.price);
+
+  setTab('bets');
+  openModal();
+}
+
+// ══════════════════════════════════
+// HELPERS
+// ══════════════════════════════════
+function save() { localStorage.setItem(BETS_KEY, JSON.stringify(bets)); }
+
+function parseOdds(str) {
+  const n = parseInt((str||'-110').replace(/[^-\d]/g,''));
+  if (isNaN(n)) return 100/110;
+  return n < 0 ? -100/n : n/100;
+}
+
+function calcRet(units, odds) { return +(units * parseOdds(odds)).toFixed(2); }
+function fu(u, s=true) { return (s&&u>0?'+':'') + u.toFixed(2) + 'u'; }
+function fd(u, s=true) { const v=Math.abs(u*UNIT).toFixed(2); return s?(u>=0?'+':'-')+'$'+v:'$'+v; }
+
+function computeStats() {
+  const settled = bets.filter(b=>b.status==='won'||b.status==='lost');
+  const wins = settled.filter(b=>b.status==='won');
+  const losses = settled.filter(b=>b.status==='lost');
+  const net = wins.reduce((s,b)=>s+b.returnUnits,0) - losses.reduce((s,b)=>s+b.units,0);
+  const live = bets.filter(b=>b.status==='live');
+  const pending = bets.filter(b=>b.status==='pending');
+  const now = new Date();
+  const todayBets = bets.filter(b=>{ const d=new Date(b.createdAt); return d.getDate()===now.getDate()&&d.getMonth()===now.getMonth(); });
+  const todaySettled = todayBets.filter(b=>b.status==='won'||b.status==='lost');
+  const todayNet = todaySettled.reduce((s,b)=>s+(b.status==='won'?b.returnUnits:-b.units),0);
+  const wr = settled.length ? Math.round(wins.length/settled.length*100) : 0;
+  const totalRisked = settled.reduce((s,b)=>s+b.units,0);
+  const roi = totalRisked ? Math.round(net/totalRisked*100) : 0;
+  return { net, settled, wins, losses, live, pending, todayNet, todayW:todaySettled.filter(b=>b.status==='won').length, todayL:todaySettled.filter(b=>b.status==='lost').length, wr, roi };
+}
+
+// ══════════════════════════════════
+// DASHBOARD
+// ══════════════════════════════════
+function updateDashboard() {
+  const s = computeStats();
+  const col = s.net>=0?'c-green':'c-red';
+
+  document.getElementById('alltime-display').textContent = `All-Time: ${fu(s.net)}`;
+  document.getElementById('alltime-display').style.color = s.net>=0?'var(--green)':'var(--red)';
+
+  document.getElementById('sc-alltime').textContent = fu(s.net);
+  document.getElementById('sc-alltime').className = 'sc-val ' + col;
+  document.getElementById('sc-alltime-sub').textContent = `${s.wins.length}W–${s.losses.length}L · ${fd(s.net)}`;
+
+  document.getElementById('sc-today').textContent = `${s.todayW}W–${s.todayL}L`;
+  document.getElementById('sc-today').className = 'sc-val ' + (s.todayNet>=0?'c-green':'c-red');
+  document.getElementById('sc-today-sub').textContent = s.todayNet!==0 ? fu(s.todayNet) : 'No results';
+
+  if (s.live.length>0) {
+    const names = s.live.map(b=>b.matchup.split(' vs ')[0].split(' ').pop()).join(' · ');
+    document.getElementById('sc-live').textContent = names;
+    const liveNet = s.live.reduce((sum,b)=>sum+b.returnUnits,0);
+    document.getElementById('sc-live-sub').textContent = `If holds: ${fu(liveNet)}`;
+  } else {
+    document.getElementById('sc-live').textContent = '—';
+    document.getElementById('sc-live-sub').textContent = 'No live bets';
+  }
+
+  document.getElementById('sc-pending').textContent = s.pending.length;
+  document.getElementById('sc-pending-sub').textContent = s.pending.length>0 ? s.pending.slice(0,2).map(b=>b.matchup.split(' vs ').map(t=>t.split(' ').pop()).join('·')).join(', ') : 'none';
+}
+
+// ══════════════════════════════════
+// RENDER BETS
+// ══════════════════════════════════
+function renderBets() {
+  const active = bets.filter(b=>b.status==='pending'||b.status==='live');
+  const c = document.getElementById('bets-list');
+  if (active.length===0) { c.innerHTML=`<div class="empty-state"><div class="empty-icon">🎯</div><div class="empty-text">No active bets yet.<br>Log a bet above or grab lines from Live Odds tab.</div></div>`; return; }
+  c.innerHTML = active.map(b=>buildBetCard(b)).join('');
+}
+
+function buildBetCard(b) {
+  const isLive=b.status==='live', isWon=b.status==='won', isLost=b.status==='lost';
+  const ret=b.returnUnits||calcRet(b.units,b.odds);
+  const mlRet=b.mlUnits?calcRet(b.mlUnits,b.mlOdds||'+200'):0;
+  const totalRet=ret+mlRet;
+
+  let cardCls=b.conf==='strong'?'strong':'';
+  if(isLive) cardCls='live-now';
+  if(isWon) cardCls='won';
+  if(isLost) cardCls='lost';
+
+  let confLbl,confCls;
+  if(isWon){confLbl='✓ WON';confCls='cp-won';}
+  else if(isLost){confLbl='✗ LOST';confCls='cp-lost';}
+  else if(isLive){confLbl='🔴 LIVE';confCls='cp-live';}
+  else if(b.conf==='strong'){confLbl='💪 STRONG';confCls='cp-strong';}
+  else if(b.conf==='value'){confLbl='💎 VALUE';confCls='cp-value';}
+  else{confLbl='~ SLIGHT';confCls='cp-slight';}
+
+  const hasScore=isLive&&(b.score1||b.score2);
+
+  const liveBar = hasScore ? `<div class="live-bar"><span>🔴 ${b.score1||'?'} · ${b.score2||'?'} — ${b.clock||''}</span><span>${fu(totalRet)} if holds</span></div>` : '';
+
+  const liveReturns = isLive ? `
+  <div class="live-returns">
+    <div class="ret-row"><span class="ret-lbl">spread → ${fu(ret)}</span><span class="ret-val g">${fd(ret)}</span></div>
+    ${b.mlUnits?`<div class="ret-row"><span class="ret-lbl">ML → ${fu(mlRet)}</span><span class="ret-val p">${fd(mlRet)}</span></div>`:''}
+    <div class="if-holds"><span class="ih-lbl">if holds:</span><span class="ih-val">${fu(totalRet)}</span></div>
+  </div>` : '';
+
+  const resultBar = (isWon||isLost) ? `
+  <div class="result-bar">
+    <span class="rb ${isWon?'rb-w':'rb-l'}">${isWon?'WIN ✓':'LOSS ✗'}</span>
+    <span class="res-pnl" style="color:${isWon?'var(--green)':'var(--red)'}">${fu(isWon?ret:-b.units)} &nbsp; ${fd(isWon?ret:-b.units)}</span>
+  </div>` : '';
+
+  const outcomes = (!isWon&&!isLost) ? `
+  <div class="outcome-grid">
+    <div class="o-box o-cov"><div class="o-lbl">IF COVERS</div><div class="o-val">${fu(ret)}</div></div>
+    <div class="o-box o-los"><div class="o-lbl">IF LOSES</div><div class="o-val">-${fu(b.units,false)}</div></div>
+    <div class="o-box o-ml"><div class="o-lbl">ML WIN</div><div class="o-val">${b.mlUnits?fu(mlRet):'—'}</div></div>
+  </div>` : '';
+
+  const finalNote = b.finalScore ? `<div class="final-note">${b.finalScore} · <span style="color:${isWon?'var(--green)':'var(--red)'};font-weight:700">${isWon?'WIN ✓':'LOSS ✗'}</span></div>` : '';
+
+  const analysis = b.analysis ? `<div class="analysis-box">${b.analysis}</div>` : '';
+
+  const statusBtns = (!isWon&&!isLost) ? `
+  <div class="status-bar">
+    <button class="s-btn s-won" onclick="setStatus(${b.id},'won')">✓ WON</button>
+    <button class="s-btn s-lost" onclick="setStatus(${b.id},'lost')">✗ LOST</button>
+    ${!isLive?`<button class="s-btn s-live2" onclick="setStatus(${b.id},'live')">🔴 LIVE</button>`:''}
+    <button class="s-btn s-edit" onclick="editBet(${b.id})">✏ Edit</button>
+    <button class="s-btn s-del" onclick="deleteBet(${b.id})">🗑</button>
+  </div>` : `<div class="status-bar"><button class="s-btn s-edit" onclick="editBet(${b.id})">✏ Edit</button><button class="s-btn s-del" onclick="deleteBet(${b.id})">🗑</button></div>`;
+
+  return `
+  <div class="bet-card ${cardCls}" id="card-${b.id}">
+    <div class="card-top">
+      <div><span class="time-pill">${b.time||'TBD'}</span>${b.seed?`<span class="seed-tag">${b.seed}</span>`:''}</div>
+      <span class="conf-pill ${confCls}">${confLbl}</span>
+    </div>
+    ${liveBar}
+    <div class="card-body">
+      <div class="matchup-txt">${b.matchup.replace(' vs ','<span class="vs">vs</span>')}</div>
+      ${finalNote}
+      <div class="pick-row">
+        <div>
+          <div class="pick-main">${b.pick}</div>
+          <div class="pick-sub">${b.type} · ${b.odds}${b.mlUnits?` · ML ${b.mlOdds} ${b.mlUnits}u`:''}</div>
+        </div>
+        <div class="units-block">
+          <div class="units-label">${b.units}u · ${fd(b.units,false)}</div>
+          <div class="units-return">→ ${fu(ret)}</div>
+        </div>
+      </div>
+      ${liveReturns}${analysis}${outcomes}
+    </div>
+    ${resultBar}${statusBtns}
+  </div>`;
+}
+
+// ══════════════════════════════════
+// HISTORY
+// ══════════════════════════════════
+function renderHistory() {
+  const settled = bets.filter(b=>b.status==='won'||b.status==='lost');
+  const c = document.getElementById('history-list');
+  if (settled.length===0) { c.innerHTML=`<div class="empty-state"><div class="empty-icon">📋</div><div class="empty-text">No settled bets yet.</div></div>`; return; }
+  c.innerHTML = settled.map(b=>{
+    const pnl = b.status==='won'?b.returnUnits:-b.units;
+    return `<div class="hist-item">
+      <div><div class="hi-pick">${b.pick}</div><div class="hi-game">${b.matchup} · ${b.time||''} · ${b.type}</div></div>
+      <div style="text-align:right">
+        <div class="hi-badge ${b.status==='won'?'hb-w':'hb-l'}">${b.status.toUpperCase()}</div>
+        <div class="hi-pnl" style="color:${pnl>=0?'var(--green)':'var(--red)'}">${fu(pnl)} · ${fd(pnl)}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ══════════════════════════════════
+// STATS
+// ══════════════════════════════════
+function renderStats() {
+  const s = computeStats();
+  const col = s.net>=0?'var(--green)':'var(--red)';
+  const byType = {};
+  s.settled.forEach(b=>{
+    if(!byType[b.type]) byType[b.type]={w:0,l:0,u:0};
+    b.status==='won'?byType[b.type].w++:byType[b.type].l++;
+    byType[b.type].u += b.status==='won'?b.returnUnits:-b.units;
+  });
+
+  document.getElementById('stats-body').innerHTML = `
+  <div class="stats-hero">
+    <div class="sh-lbl">All-Time Net Units</div>
+    <div class="sh-units" style="color:${col}">${fu(s.net)}</div>
+    <div class="sh-dollars" style="color:${col}">${fd(s.net)}</div>
+  </div>
+  <div class="s-grid">
+    <div class="s-box"><div class="s-box-lbl">Win Rate</div><div class="s-box-val" style="color:${s.wr>=52?'var(--green)':'var(--red)'}">${s.wr}%</div><div class="wr-bar"><div class="wr-fill" style="width:${s.wr}%"></div></div></div>
+    <div class="s-box"><div class="s-box-lbl">Record</div><div class="s-box-val">${s.wins.length}<span style="color:var(--muted);font-size:18px">–</span>${s.losses.length}</div></div>
+    <div class="s-box"><div class="s-box-lbl">ROI</div><div class="s-box-val" style="color:${s.roi>=0?'var(--green)':'var(--red)'}">${s.roi>=0?'+':''}${s.roi}%</div></div>
+    <div class="s-box"><div class="s-box-lbl">Bankroll</div><div class="s-box-val c-gold">$${(200+(s.net*UNIT)).toFixed(0)}</div></div>
+  </div>
+  <div class="sec-lbl">By Bet Type</div>
+  ${Object.entries(byType).map(([t,r])=>`
+  <div class="hist-item">
+    <div><div class="hi-pick">${t}</div><div class="hi-game">${r.w}W–${r.l}L · ${Math.round(r.w/(r.w+r.l)*100)}%</div></div>
+    <div style="text-align:right"><div class="hi-pnl" style="color:${r.u>=0?'var(--green)':'var(--red)'}">${fu(r.u)}</div></div>
+  </div>`).join('')||'<div style="color:var(--muted);font-size:13px;padding:12px 0">Settle some bets to see breakdown.</div>'}`;
+}
+
+// ══════════════════════════════════
+// MODAL
+// ══════════════════════════════════
+function openModal() {
+  editingId=null;
+  document.getElementById('modal-title').textContent='📋 Log a Bet';
+  document.getElementById('save-btn').textContent='SAVE BET';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function closeModal() {
+  document.getElementById('modal-overlay').classList.remove('open');
+  clearForm(); editingId=null;
+}
+
+function clearForm() {
+  ['f-matchup','f-pick','f-time','f-units','f-odds','f-seed','f-analysis','f-score1','f-score2','f-clock','f-ml-odds','f-ml-units'].forEach(id=>{ document.getElementById(id).value=''; });
+  document.getElementById('f-type').selectedIndex=0;
+  document.getElementById('f-conf').selectedIndex=0;
+}
+
+function editBet(id) {
+  const b=bets.find(x=>x.id===id); if(!b) return;
+  editingId=id;
+  document.getElementById('modal-title').textContent='✏ Edit Bet';
+  document.getElementById('save-btn').textContent='UPDATE BET';
+  document.getElementById('f-matchup').value=b.matchup;
+  document.getElementById('f-pick').value=b.pick;
+  document.getElementById('f-time').value=b.time||'';
+  document.getElementById('f-units').value=b.units;
+  document.getElementById('f-odds').value=b.odds;
+  document.getElementById('f-type').value=b.type;
+  document.getElementById('f-conf').value=b.conf;
+  document.getElementById('f-seed').value=b.seed||'';
+  document.getElementById('f-analysis').value=b.analysis||'';
+  document.getElementById('f-score1').value=b.score1||'';
+  document.getElementById('f-score2').value=b.score2||'';
+  document.getElementById('f-clock').value=b.clock||'';
+  document.getElementById('f-ml-odds').value=b.mlOdds||'';
+  document.getElementById('f-ml-units').value=b.mlUnits||'';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+
+function saveBet() {
+  const matchup=document.getElementById('f-matchup').value.trim();
+  const pick=document.getElementById('f-pick').value.trim();
+  if(!matchup||!pick){alert('Enter matchup and pick!');return;}
+  const units=parseFloat(document.getElementById('f-units').value)||1;
+  const odds=document.getElementById('f-odds').value.trim()||'-110';
+  const type=document.getElementById('f-type').value;
+  const conf=document.getElementById('f-conf').value;
+  const time=document.getElementById('f-time').value.trim();
+  const seed=document.getElementById('f-seed').value.trim();
+  const analysis=document.getElementById('f-analysis').value.trim();
+  const score1=document.getElementById('f-score1').value.trim();
+  const score2=document.getElementById('f-score2').value.trim();
+  const clock=document.getElementById('f-clock').value.trim();
+  const mlOdds=document.getElementById('f-ml-odds').value.trim();
+  const mlUnits=parseFloat(document.getElementById('f-ml-units').value)||0;
+  const returnUnits=calcRet(units,odds);
+  const mlReturn=mlUnits?calcRet(mlUnits,mlOdds):0;
+
+  if(editingId){
+    const idx=bets.findIndex(b=>b.id===editingId);
+    if(idx!==-1) bets[idx]={...bets[idx],matchup,pick,time,units,odds,type,conf,seed,analysis,score1,score2,clock,mlOdds,mlUnits,mlReturn,returnUnits};
+  } else {
+    bets.unshift({id:Date.now(),matchup,pick,time,units,odds,type,conf,seed,analysis,score1,score2,clock,mlOdds,mlUnits,mlReturn,returnUnits,status:'pending',createdAt:new Date().toISOString()});
+  }
+  save(); closeModal(); render();
+}
+
+function setStatus(id,status) {
+  const b=bets.find(x=>x.id===id); if(!b) return;
+  if(status==='won'||status==='lost'){
+    const score=prompt(`Final score? (optional, e.g. "Iowa 74, Florida 68")`);
+    if(score) b.finalScore=score;
+  }
+  b.status=status; save(); render();
+}
+
+function deleteBet(id) {
+  if(!confirm('Delete this bet?')) return;
+  bets=bets.filter(b=>b.id!==id); save(); render();
+}
+
+// ══════════════════════════════════
+// TABS
+// ══════════════════════════════════
+function setTab(name) {
+  currentTab=name;
+  const names=['bets','odds','history','stats'];
+  document.querySelectorAll('.tab-btn').forEach((b,i)=>b.classList.toggle('active',names[i]===name));
+  document.querySelectorAll('.tab-pane').forEach((p,i)=>p.classList.toggle('active',names[i]===name));
+  if(name==='history') renderHistory();
+  if(name==='stats') renderStats();
+  if(name==='odds' && getApiKey() && oddsData.length===0) fetchOdds();
+}
+
+function render() { renderBets(); updateDashboard(); if(currentTab==='history') renderHistory(); if(currentTab==='stats') renderStats(); }
+
+// ── INIT ──
+initApiUI();
+render();
+</script>
+
+</body>
+</html>
